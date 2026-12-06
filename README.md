@@ -21,7 +21,7 @@ server on 127.0.0.1:
 
 ![the page after "Run all algorithms": table and timelines from the worker](docs/proof/browser.jpg)
 
-41 tests passed at M1 (44 since the [2026-11-01 quality pass](docs/quality/2026-11-01.md)): textbook results, 200 random workloads, every trace against an independent Python
+41 tests passed at M1 (63 since the 2026-12-06 paging module; see the [2026-11-01 quality pass](docs/quality/2026-11-01.md)): textbook results, 200 random workloads, every trace against an independent Python
 reference, and a real worker thread; tsc strict, ruff, mypy, npm audit and pip-audit are clean:
 
 ![tsc, ruff, mypy, node --test, pytest, build and audit output](docs/proof/tests.jpg)
@@ -48,7 +48,7 @@ flowchart LR
 
 ## How it works
 
-_Steps 1 and 2 are built and tested (M1); the rest is on the [roadmap](#roadmap)._
+_Steps 1 and 2 are built and tested (M1), and step 3 in the engine and the Python reference (M2); the rest is on the [roadmap](#roadmap)._
 
 1. The simulation engine is written in TypeScript and runs in a Web Worker, so it needs no backend.
 2. Scheduling algorithms run on the same job traces and report waiting time, turnaround and fairness.
@@ -81,9 +81,9 @@ engine's test oracle (ADR 0002); the animated interface of step 5 is not.
 
 | Area | In M1 | Planned |
 |---|---|---|
-| Engine | TypeScript 7 (strict), tick-level simulation with step/run, FCFS, SJF, SRTF, RR, priority | Paging, TLB, LRU/Clock/FIFO (M2); inodes and journaling (M2) |
+| Engine | TypeScript 7 (strict), tick-level simulation with step/run, FCFS, SJF, SRTF, RR, priority; paging with a TLB and FIFO, LRU and Clock replacement (M2) | inodes and journaling (M2) |
 | Browser | Module Web Worker, minimal page (table, text timeline), static loopback server, CSP | React + D3 animated UI (M3) |
-| Metrics | Waiting, turnaround, response, slowdown, Jain fairness, makespan, utilisation, dispatches | Page faults, TLB hit rate (M2) |
+| Metrics | Waiting, turnaround, response, slowdown, Jain fairness, makespan, utilisation, dispatches; page faults, evictions, TLB hits | |
 | Verification | Textbook cases, 200 random workloads, Python reference with 45 expected files | GIF of schedulers side by side (M3) |
 | Quality | tsc strict, Node test runner, ruff, mypy --strict, pytest, npm audit, pip-audit, CI | |
 
@@ -91,12 +91,12 @@ Languages: **TypeScript** (engine, worker, page, Node 24) and **Python** (refere
 
 | Path | What it is |
 |---|---|
-| `js/src/engine` | Types, trace validation and seeded generator, simulation and metrics |
+| `js/src/engine` | Types, trace validation and seeded generator, simulation and metrics; `paging.ts` (page traces, FIFO, LRU, Clock, TLB) |
 | `js/src/worker.ts` | Web Worker message handler |
 | `js/src/web` | The page (`index.html`, `main.ts`) |
 | `js/scripts` | `serve.ts` (static loopback server), `compare.ts` (all algorithms on all traces) |
-| `python/src/os_concepts_simulator` | Reference schedulers and the expected-output generator |
-| `traces`, `traces/expected` | Workloads and the reference outputs |
+| `python/src/os_concepts_simulator` | Reference schedulers, the reference paging simulator (`paging.py`) and the expected-output generators |
+| `traces`, `traces/expected` | Workloads and the reference outputs; `traces/pages` holds page reference strings and theirs |
 
 ## Run it
 
@@ -107,7 +107,7 @@ in git-ignored `js/dist`.
 python -m venv python/.venv && . python/.venv/Scripts/activate   # Linux/macOS: python/.venv/bin/activate
 make setup     # npm ci, pip install -e python[dev]
 make lint      # tsc strict, ruff, mypy, expected outputs current
-make test      # 28 TypeScript + 16 Python tests
+make test      # 32 TypeScript + 31 Python tests
 make bench     # every algorithm on every trace
 make serve     # build, then http://127.0.0.1:8080/web/
 make audit     # npm audit, pip-audit
@@ -122,15 +122,17 @@ Latest local run (full detail in [docs/results/m1.md](docs/results/m1.md)):
 |---|---|---|
 | `js/test/engine.test.ts` | 8 | OSTEP and Operating System Concepts results, round-robin conventions, step = run with pause and resume, invariants and SRTF optimality on 200 random workloads, quantum bounds 1..1000 |
 | `js/test/reference.test.ts` | 10 | All 45 trace and algorithm pairs equal the Python reference |
-| `js/test/worker.test.ts` | 3 | Worker handler, error replies for 9 bad messages, a real thread boundary |
+| `js/test/worker.test.ts` | 3 | Worker handler, error replies for 13 bad messages (a quantum must be a number, not `"3"` or `true`), a real thread boundary |
+| `js/test/paging.test.ts` | 4 | All 15 page trace and policy pairs equal the Python reference; Belady's anomaly; Clock's second chance; bad page traces refused |
 | `js/test/trace-serve.test.ts` | 7 | Trace validation and limits (the total-burst cap is inclusive), deterministic generator, server path safety and loopback, directories refused, port argument checked |
-| `python/tests/test_reference.py` | 16 | The reference against the same textbook results, invariants, bad traces, stale-file check, a bad trace file reported with its name |
+| `python/tests/test_reference.py` | 17 | The reference against the same textbook results, invariants, bad traces, stale-file check, a bad trace file reported with its name |
+| `python/tests/test_paging.py` | 14 | Textbook fault counts (Belady, Silberschatz), LRU never worse with more frames, Clock and TLB worked by hand, bad page traces, stale-file check |
 
 | Check | Result |
 |---|---|
-| Tests | 44 passed, 0 failed (28 TypeScript, 16 Python) |
+| Tests | 63 passed, 0 failed (32 TypeScript, 31 Python) |
 | Lint and types | tsc strict, ruff, ruff format, mypy --strict: clean |
-| Reference outputs | 45 of 45 current; engine matches all |
+| Reference outputs | 45 of 45 scheduling and 15 of 15 paging files current; engine matches all |
 | Audit | npm audit: 0 vulnerabilities; pip-audit: none |
 | Comparison | 9 traces x 5 algorithms in 1.0 s |
 | Browser | page ran all algorithms in a Web Worker, no console errors (Chromium, local) |
@@ -143,6 +145,14 @@ Latest local run (full detail in [docs/results/m1.md](docs/results/m1.md)):
 | rr q=2 | 22 | 2.50 | 6 | 0.828 | 65 |
 | priority | 33.70 | 33.70 | 47 | 0.541 | 10 |
 
+| Page faults (`traces/pages`) | Frames | FIFO | LRU | Clock |
+|---|---|---|---|---|
+| Belady string, 12 references | 3 | 9 | 10 | 9 |
+| Belady string, 12 references | 4 | 10 | 8 | 10 |
+| Silberschatz string, 20 references | 3 | 15 | 12 | 14 |
+| Loop over 5 pages, 30 references | 4 | 30 | 30 | 30 |
+| Shifting working set, 200 references, TLB of 4 (121 hits) | 8 | 18 | 20 | 18 |
+
 CI runs lint, both test suites, the build, the comparison and both audits on every push; the
 browser check was manual and local.
 
@@ -154,7 +164,7 @@ browser check was manual and local.
 - [x] Scheduling algorithms run on the same job traces and report waiting time, turnaround and fairness.
 
 **M2** (≈8 h)
-- [ ] The memory module simulates paging with a TLB and replacement policies (LRU, Clock, FIFO), counting page faults.
+- [x] The memory module simulates paging with a TLB and replacement policies (LRU, Clock, FIFO), counting page faults (engine and Python reference; animating it is the M3 interface).
 - [ ] The storage module shows inodes and how journaling lets a file system recover after a simulated crash.
 
 **M3** (≈9 h)
@@ -163,7 +173,7 @@ browser check was manual and local.
 - [ ] Publish the proof below with real numbers
 
 Built early in M1 and carried forward: the Python reference for the scheduling engine (step 6),
-used as its test oracle; M3 extends it to the memory and storage modules.
+used as its test oracle; it covers the memory module since 2026-12-06 and M3 extends it to storage.
 
 ## Proof
 

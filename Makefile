@@ -13,6 +13,7 @@ lint:
 	cd js && npm run -s lint
 	cd python && $(PY) -m ruff check . && $(PY) -m ruff format --check . && $(PY) -m mypy
 	cd python && $(PY) -m os_concepts_simulator.cli ../traces ../traces/expected --check
+	cd python && $(PY) -m os_concepts_simulator.paging ../traces/pages ../traces/pages/expected --check
 
 # TypeScript engine tests (including every trace against the Python reference) and the
 # reference's own tests against textbook results.
@@ -20,9 +21,10 @@ test:
 	cd js && npm test
 	cd python && $(PY) -m pytest -q
 
-# Regenerate traces/expected/*.json from the Python reference.
+# Regenerate traces/expected/*.json and traces/pages/expected/*.json from the Python reference.
 expected:
 	cd python && $(PY) -m os_concepts_simulator.cli ../traces ../traces/expected
+	cd python && $(PY) -m os_concepts_simulator.paging ../traces/pages ../traces/pages/expected
 
 # Compile the engine, worker and page to js/dist (plain ES modules, no bundler).
 build:

@@ -1,0 +1,26 @@
+{
+ "evictions": 4,
+ "faultAt": [
+  0,
+  1,
+  2,
+  3,
+  6,
+  9,
+  10,
+  11
+ ],
+ "faults": 8,
+ "final": [
+  5,
+  2,
+  4,
+  3
+ ],
+ "frames": 4,
+ "policy": "lru",
+ "references": 12,
+ "tlb": 0,
+ "tlbHits": 0,
+ "trace": "belady-4"
+}

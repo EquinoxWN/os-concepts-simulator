@@ -1,0 +1,31 @@
+{
+ "evictions": 11,
+ "faultAt": [
+  0,
+  1,
+  2,
+  3,
+  5,
+  7,
+  8,
+  10,
+  11,
+  13,
+  14,
+  15,
+  17,
+  19
+ ],
+ "faults": 14,
+ "final": [
+  0,
+  7,
+  1
+ ],
+ "frames": 3,
+ "policy": "clock",
+ "references": 20,
+ "tlb": 0,
+ "tlbHits": 0,
+ "trace": "silberschatz-3"
+}
