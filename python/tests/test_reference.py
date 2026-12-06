@@ -96,6 +96,7 @@ def test_every_algorithm_completes_every_trace_consistently() -> None:
         {"name": "x"},
         {"name": "x", "jobs": []},
         {"name": "x", "jobs": [{"id": "a b", "arrival": 0, "burst": 1}]},
+        {"name": "x", "jobs": [{"id": "a\n", "arrival": 0, "burst": 1}]},  # the engine refuses it too
         {"name": "x", "jobs": [{"id": "a", "arrival": -1, "burst": 1}]},
         {"name": "x", "jobs": [{"id": "a", "arrival": 0, "burst": 0}]},
         {"name": "x", "jobs": [{"id": "a", "arrival": 0, "burst": 1.5}]},

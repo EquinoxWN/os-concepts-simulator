@@ -25,6 +25,10 @@ test("handle answers every bad message with an error instead of throwing", () =>
     { type: "run", id: 4, trace: TRACE, algorithms: ["lottery"] },
     { type: "run", id: 5, trace: TRACE, algorithms: [] },
     { type: "run", id: 6, trace: TRACE, quantum: 0 },
+    { type: "run", id: 8, trace: TRACE, quantum: "3" },
+    { type: "run", id: 9, trace: TRACE, quantum: true },
+    { type: "run", id: 10, trace: TRACE, quantum: [4] },
+    { type: "run", id: 11, trace: TRACE, quantum: null },
     { type: "run", id: 7, trace: { name: "t", jobs: [{ id: "A", arrival: 0, burst: 1e9 }] } },
   ];
   for (const m of bad) {

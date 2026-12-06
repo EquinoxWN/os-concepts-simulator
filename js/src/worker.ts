@@ -18,7 +18,10 @@ export function handle(data: unknown): Reply {
     if (typeof m["id"] === "number" && Number.isInteger(m["id"])) id = m["id"];
     if (m["type"] !== "run" || id === null) throw new Error('expected {type: "run", id: integer, trace}');
     const trace = parseTrace(m["trace"]);
-    const quantum = m["quantum"] === undefined ? undefined : Number(m["quantum"]);
+    const q = m["quantum"];
+    // No coercion: Number("3"), Number(true) and Number([4]) would quietly become a quantum.
+    if (q !== undefined && typeof q !== "number") throw new Error("quantum must be a number");
+    const quantum = q;
     const opts = quantum === undefined ? {} : { quantum };
     const algs = m["algorithms"];
     if (algs === undefined) return { type: "result", id, results: compareAll(trace, opts) };

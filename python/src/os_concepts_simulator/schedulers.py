@@ -14,7 +14,7 @@ from typing import Any
 
 ALGORITHMS = ("fcfs", "sjf", "srtf", "rr", "priority")
 DEFAULT_QUANTUM = 2
-ID = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+ID = re.compile(r"[A-Za-z0-9_-]{1,32}", re.ASCII)
 MAX_JOBS, MAX_BURST, MAX_ARRIVAL, MAX_TOTAL = 2000, 10_000, 1_000_000, 1_000_000
 
 
@@ -63,7 +63,7 @@ def parse_trace(doc: Any) -> tuple[str, list[Job]]:
     jobs: list[Job] = []
     seen: set[str] = set()
     for i, j in enumerate(raw):
-        if not isinstance(j, dict) or not isinstance(j.get("id"), str) or not ID.match(j["id"]) or j["id"] in seen:
+        if not isinstance(j, dict) or not isinstance(j.get("id"), str) or not ID.fullmatch(j["id"]) or j["id"] in seen:
             raise ValueError(f"job {i}: missing, invalid or duplicate id")
         seen.add(j["id"])
         vals = [j.get("arrival"), j.get("burst"), j.get("priority", 0)]
