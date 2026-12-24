@@ -68,10 +68,12 @@ def parse_trace(doc: Any) -> tuple[str, list[Job]]:
         seen.add(j["id"])
         vals = [j.get("arrival"), j.get("burst"), j.get("priority", 0)]
         bounds = [(0, MAX_ARRIVAL), (1, MAX_BURST), (0, 1000)]
+        nums: list[int] = []
         for v, (lo, hi) in zip(vals, bounds, strict=True):
             if type(v) is not int or not lo <= v <= hi:
                 raise ValueError(f"job {j['id']}: arrival, burst and priority must be integers in range")
-        jobs.append(Job(j["id"], vals[0], vals[1], vals[2]))
+            nums.append(v)
+        jobs.append(Job(j["id"], nums[0], nums[1], nums[2]))
     if sum(j.burst for j in jobs) > MAX_TOTAL:
         raise ValueError("total burst too large")
     return doc["name"], jobs
